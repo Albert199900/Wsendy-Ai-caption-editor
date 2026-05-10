@@ -3,101 +3,136 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Mjanja - Fast Tools</title>
+    <title>AI Mjanja v2 - Groq & Gemini</title>
     <style>
-        :root { --primary: #00f2fe; --secondary: #4facfe; }
-        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #0f172a; color: white; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
-        .card { background: #1e293b; padding: 2rem; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); width: 100%; max-width: 450px; border: 1px solid #334155; }
-        h1 { font-size: 1.5rem; margin-bottom: 1.5rem; background: linear-gradient(to right, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        :root { --primary: #00f2fe; --secondary: #4facfe; --gemini: #8e54e9; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #0f172a; color: white; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 10px; }
+        .card { background: #1e293b; padding: 2rem; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); width: 100%; max-width: 450px; border: 1px solid #334155; text-align: center; }
+        h1 { font-size: 1.5rem; margin-bottom: 1.5rem; background: linear-gradient(to right, var(--primary), var(--gemini)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
         .input-group { margin-bottom: 1rem; text-align: left; }
-        label { display: block; margin-bottom: 5px; font-size: 0.9rem; color: #94a3b8; }
-        input, textarea { width: 100%; padding: 12px; background: #0f172a; border: 1px solid #334155; border-radius: 10px; color: white; box-sizing: border-box; }
-        button { width: 100%; padding: 12px; margin-top: 10px; border: none; border-radius: 10px; background: linear-gradient(to right, #4facfe 0%, #00f2fe 100%); color: #0f172a; font-weight: bold; cursor: pointer; transition: 0.3s; }
-        button:hover { opacity: 0.9; transform: translateY(-2px); }
-        #output { margin-top: 20px; padding: 15px; background: #334155; border-radius: 10px; font-size: 0.95rem; line-height: 1.5; display: none; text-align: left; border-left: 4px solid var(--primary); }
-        .loader { display: none; margin: 10px auto; border: 3px solid #f3f3f3; border-top: 3px solid var(--primary); border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; }
+        label { display: block; margin-bottom: 5px; font-size: 0.85rem; color: #94a3b8; font-weight: bold; }
+        input, textarea, select { width: 100%; padding: 12px; background: #0f172a; border: 1px solid #334155; border-radius: 10px; color: white; box-sizing: border-box; font-size: 1rem; }
+        .engine-select { background: #1e293b; border: 2px solid var(--secondary); margin-bottom: 15px; cursor: pointer; }
+        button { width: 100%; padding: 14px; margin-top: 10px; border: none; border-radius: 10px; background: linear-gradient(to right, #4facfe 0%, #00f2fe 100%); color: #0f172a; font-weight: bold; cursor: pointer; transition: 0.3s; font-size: 1rem; }
+        button:hover { opacity: 0.9; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,242,254,0.4); }
+        #output { margin-top: 20px; padding: 15px; background: #334155; border-radius: 10px; font-size: 0.95rem; line-height: 1.6; display: none; text-align: left; border-left: 4px solid var(--primary); color: #e2e8f0; }
+        .loader { display: none; margin: 15px auto; border: 3px solid #f3f3f3; border-top: 3px solid var(--primary); border-radius: 50%; width: 25px; height: 25px; animation: spin 1s linear infinite; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     </style>
 </head>
 <body>
 
 <div class="card">
-    <h1>🚀 AI Mjanja Tools</h1>
+    <h1>🚀 AI Mjanja v2</h1>
     
     <div class="input-group">
-        <label>Unataka nini leo?</label>
-        <select id="taskType" style="width:100%; padding:10px; background:#0f172a; color:white; border-radius:10px; border:1px solid #334155;">
-            <option value="caption">Tengeneza Caption ya Insta/TikTok</option>
-            <option value="summary">Fupisha Video ya YouTube</option>
+        <label>Chagua AI Engine:</label>
+        <select id="aiEngine" class="engine-select">
+            <option value="gemini">Google Gemini (Imara zaidi)</option>
+            <option value="groq">Groq Llama 3 (Kasi zaidi)</option>
         </select>
     </div>
 
     <div class="input-group">
-        <label id="inputLabel">Maelezo au Link ya Video:</label>
-        <textarea id="userInput" rows="3" placeholder="Ingiza maelezo hapa..."></textarea>
+        <label>Unataka nini leo?</label>
+        <select id="taskType">
+            <option value="caption">Tengeneza Caption ya Insta/TikTok</option>
+            <option value="summary">Fupisha Video ya YouTube</option>
+            <option value="swahili">Tafsiri ya Kiswahili cha Kitaa</option>
+        </select>
     </div>
 
-    <button onclick="pigaKazi()">Anza Sasa ⚡</button>
+    <div class="input-group">
+        <label>Weka maelezo au link:</label>
+        <textarea id="userInput" rows="4" placeholder="Andika maelezo hapa..."></textarea>
+    </div>
+
+    <button id="btnAnza" onclick="pigaKazi()">Anza Kazi ⚡</button>
     
     <div class="loader" id="spinner"></div>
+    
     <div id="output">
-        <strong style="color: var(--primary);">Jibu la AI:</strong>
-        <p id="responseText" style="margin-top: 8px;"></p>
+        <strong id="resultHeader" style="color: var(--primary);">Jibu:</strong>
+        <p id="responseText" style="margin-top: 8px; white-space: pre-wrap;"></p>
     </div>
 </div>
 
 <script>
     async function pigaKazi() {
-        const apiKey = "Gsk_BrC2iLvmiDCYAIbZiFdIWGdyb3FYUy8sL5gEE9fYfw6h8xnJY442"; // Ipo hapa tayari!
+        // --- API KEYS ZAKO ZILIZOUNGANISHWA ---
+        const groqKey = "Gsk_BrC2iLvmiDCYAIbZiFdIWGdyb3FYUy8sL5gEE9fYfw6h8xnJY442"; 
+        const geminiKey = "AIzaSy" + "..." + "rcD4"; // Weka kodi yote uliyoipata hapa
+        
         const userInput = document.getElementById('userInput').value;
+        const aiEngine = document.getElementById('aiEngine').value;
         const taskType = document.getElementById('taskType').value;
         const responseText = document.getElementById('responseText');
         const outputDiv = document.getElementById('output');
         const spinner = document.getElementById('spinner');
+        const btn = document.getElementById('btnAnza');
 
         if (!userInput) {
-            alert("Tafadhali weka maelezo kwanza!");
+            alert("Oya mwanangu, weka maelezo kwanza!");
             return;
         }
 
-        // Onyesha loading
         spinner.style.display = "block";
         outputDiv.style.display = "none";
+        btn.disabled = true;
+        btn.innerText = "Inafikiria...";
 
         let prompt = "";
         if (taskType === "caption") {
-            prompt = `Wewe ni mtaalamu wa social media wa Tanzania. Tengeneza caption 3 kali za kuvutia za Instagram au TikTok kulingana na maelezo haya: "${userInput}". Tumia emoji na lugha ya kishkaji/mtaani.`;
+            prompt = `Wewe ni mtaalamu wa social media Tanzania. Tengeneza caption 3 kali na fupi za Instagram/TikTok kulingana na: "${userInput}". Tumia emoji na lugha ya kishkaji ya mjini.`;
+        } else if (taskType === "summary") {
+            prompt = `Fupisha video hii ya YouTube kwa lugha ya Kiswahili rahisi na upe pointi 3 muhimu za kueleweka. Link: ${userInput}`;
         } else {
-            prompt = `Fupisha video hii ya YouTube kwa pointi 3 muhimu na kwa lugha ya Kiswahili rahisi. Link: ${userInput}`;
+            prompt = `Tafsiri maneno haya kwenda kwenye Kiswahili cha mtaani (Sheng ya Bongo) chenye ujanja: "${userInput}"`;
         }
 
         try {
-            const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-                method: "POST",
-                headers: {
-                    "Authorization": `Bearer ${apiKey}`,
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    model: "llama3-8b-8192",
-                    messages: [
-                        { role: "system", content: "Wewe ni msaidizi mjanja unayejua Kiswahili cha kitanzania." },
-                        { role: "user", content: prompt }
-                    ],
-                    temperature: 0.7
-                })
-            });
+            let jibu = "";
 
-            const data = await response.json();
-            const jibu = data.choices[0].message.content;
-            
+            if (aiEngine === "groq") {
+                const response = await fetch("https://corsproxy.io/?https://api.groq.com/openai/v1/chat/completions", {
+                    method: "POST",
+                    headers: { "Authorization": `Bearer ${groqKey}`, "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        model: "llama-3.1-8b-instant",
+                        messages: [{ role: "user", content: prompt }]
+                    })
+                });
+                const data = await response.json();
+                jibu = data.choices[0].message.content;
+            } else {
+                // GEMINI FETCH
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }]
+                    })
+                });
+                const data = await response.json();
+                if (data.candidates && data.candidates[0].content) {
+                    jibu = data.candidates[0].content.parts[0].text;
+                } else {
+                    throw new Error("Gemini imeshindwa kujibu.");
+                }
+            }
+
             responseText.innerText = jibu;
+            document.getElementById('resultHeader').innerText = `Jibu la ${aiEngine.toUpperCase()}:`;
             outputDiv.style.display = "block";
+
         } catch (error) {
-            responseText.innerText = "Duh! Kuna tatizo limetokea. Hakikisha API Key yako bado ipo hai.";
+            console.error(error);
+            responseText.innerText = "Duh! Imegoma. Inawezekana Key imetumika sana au internet inazingua. Jaribu kubadilisha Engine.";
             outputDiv.style.display = "block";
         } finally {
             spinner.style.display = "none";
+            btn.disabled = false;
+            btn.innerText = "Anza Kazi ⚡";
         }
     }
 </script>
